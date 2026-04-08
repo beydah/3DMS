@@ -1,0 +1,86 @@
+services:
+  # PHP Server (Laravel)
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+      args:
+        user: ${DOCKER_USER:-3dms}
+        uid: ${DOCKER_UID:-1000}
+    container_name: 3dms-server
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ../apps/server:/var/www
+      - ./server/php.ini:/usr/local/etc/php/conf.d/custom.ini
+    networks:
+      - 3dms-network
+
+  # Next.js Client
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    container_name: 3dms-client
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ../apps/client:/var/www
+      - /var/www/node_modules
+    networks:
+      - 3dms-network
+
+  # Nginx Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: 3dms-nginx
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-80}:80"
+    volumes:
+      - ../apps/server:/var/www
+      - ./nginx/conf.d:/etc/nginx/conf.d
+    depends_on:
+      - server
+      - client
+    networks:
+      - 3dms-network
+
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: 3dms-mysql
+    restart: unless-stopped
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-3dms}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_USER: ${DB_USERNAME:-3dms_user}
+    volumes:
+      - 3dms-mysql-data:/var/lib/mysql
+    networks:
+      - 3dms-network
+
+  # Redis Cache
+  redis:
+    image: redis:alpine
+    container_name: 3dms-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - 3dms-redis-data:/data
+    networks:
+      - 3dms-network
+
+networks:
+  3dms-network:
+    driver: bridge
+
+volumes:
+  3dms-mysql-data:
+    driver: local
+  3dms-redis-data:
+    driver: local

@@ -1,0 +1,37 @@
+# PHP-CMS (3DMS) Monorepo Gitignore
+
+# Global / OS
+.DS_Store
+Thumbs.db
+*.log
+*.log.*
+*.tmp
+*.bak
+*.swp
+.idea/
+.vscode/
+.gemini/
+
+# Environment
+.env
+.env.*
+
+# Node / Builds
+node_modules/
+dist/
+build/
+out/
+.next/
+
+# PHP / Server
+/apps/server/vendor/
+/apps/server/public/storage
+/apps/server/public/hot
+/apps/server/storage/*.key
+/apps/server/.phpunit.result.cache
+/apps/server/composer.lock
+/apps/server/package-lock.json
+
+# Docker
+.docker/
+docker-compose.override.yml
