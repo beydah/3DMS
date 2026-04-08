@@ -15,6 +15,7 @@ Thumbs.db
 # Environment
 .env
 .env.*
+!.env*.example
 
 # Node / Builds
 node_modules/
@@ -29,8 +30,7 @@ out/
 /apps/server/public/hot
 /apps/server/storage/*.key
 /apps/server/.phpunit.result.cache
-/apps/server/composer.lock
-/apps/server/package-lock.json
+
 
 # Docker
 .docker/
